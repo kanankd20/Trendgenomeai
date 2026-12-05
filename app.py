@@ -12,14 +12,11 @@ from utils.arxiv_fetcher import fetch_arxiv_papers
 from utils.trends_score import calculate_trends_score
 
 
-
 st.set_page_config(
     page_title="TrendGenome IQ",
     page_icon="🚀",
     layout="wide"
 )
-
-
 
 
 st.markdown(
@@ -172,13 +169,11 @@ def classify_trend(score: float) -> str:
     return "Early Niche Signal"
 
 
-
 st.session_state.setdefault("selected_topic", "")
 st.session_state.setdefault("github_trends", [])
 st.session_state.setdefault("papers", [])
 st.session_state.setdefault("trend_score", None)
 st.session_state.setdefault("chat_messages", [])
-
 
 
 st.markdown(
@@ -196,7 +191,6 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
-
 
 
 col_mode, col_topic = st.columns([1.2, 2.8])
@@ -258,7 +252,6 @@ if st.button("📈 Analyze Trends", type="primary"):
         st.session_state.trend_score = score
 
 
-# Automatically build the system prompt from current mode, topic, and live metrics
 auto_system_prompt = build_system_prompt(
     mode=assistant_mode,
     topic=topic or st.session_state.selected_topic,
@@ -269,7 +262,6 @@ auto_system_prompt = build_system_prompt(
 
 with st.expander("🧠 Auto-Updated System Prompt (Read-Only View)", expanded=False):
     st.code(auto_system_prompt, language="text")
-
 
 
 if st.session_state.trend_score is not None:
@@ -292,7 +284,6 @@ if st.session_state.trend_score is not None:
     )
 
 
-
 tab_gh, tab_arxiv, tab_chat = st.tabs([
     f"💻 GitHub ({len(st.session_state.github_trends)})",
     f"📚 Research ({len(st.session_state.papers)})",
@@ -308,7 +299,7 @@ with tab_gh:
             f"""
             <div class="result-card">
                 <h4>{repo.get("name", "Untitled Repository")}</h4>
-                <p>⭐ Stars: <strong>{repo.get("stars", 0)}</strong>  |  💻 Language: <strong>{repo.get("language") or "N/A"}</strong></p>
+                <p>⭐ Stars: <strong>{repo.get("stars", 0)}</strong>  |  💻 Language: <strong>{repo.get("language") or "N/A"}</strong></p>
                 <p>{desc}</p>
                 <a href="{repo.get("url", "#")}" target="_blank">Open on GitHub →</a>
             </div>
@@ -361,7 +352,6 @@ with tab_chat:
             st.markdown(reply)
 
         st.session_state.chat_messages.append({"role": "assistant", "content": reply})
-
 
 
 st.divider()

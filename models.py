@@ -1,85 +1,78 @@
-
 import os
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
 
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-except ImportError:
-    pass
+load_dotenv()
 
-try:
-    import streamlit as st
-except ImportError:
-    st = None
-
-import google.generativeai as genai
+DEFAULT_MODEL = "gemini-2.5-flash"
 
 
-DEFAULT_MODEL_NAME = "gemini-2.5-flash"
-
-
-def get_api_key(key_name: str = "GEMINI_API_KEY") -> str:
-    """Loads the API key from Streamlit secrets first, then environment variables."""
-    if st is not None:
-        try:
-            if key_name in st.secrets and str(st.secrets[key_name]).strip():
-                return str(st.secrets[key_name]).strip()
-        except Exception:
-            pass
-
-    value = os.getenv(key_name, "").strip()
-    if not value:
-        raise ValueError(f"Missing {key_name}. Add it to .env locally or Streamlit Secrets on cloud.")
-    return value
+def get_client() -> genai.Client:
+    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    if not api_key:
+        raise ValueError(
+            "Missing API key. Set GEMINI_API_KEY in your .env file or environment."
+        )
+    return genai.Client(api_key=api_key.strip())
 
 
 def list_available_models() -> list[str]:
-    """Lists available model names using the configured API key."""
-    genai.configure(api_key=get_api_key())
-    return [m.name for m in genai.list_models()]
+    client = get_client()
+    names: list[str] = []
+    for model in client.models.list():
+        name = getattr(model, "name", None)
+        if name:
+            names.append(name)
+    return names
+
+
+def generate_response(prompt: str, model: str = DEFAULT_MODEL) -> str:
+    client = get_client()
+    response = client.models.generate_content(
+        model=model,
+        contents=prompt,
+    )
+    return response.text or ""
 
 
 def generate_chat_reply(
     user_message: str,
     system_instruction: str,
     chat_history: list[dict] | None = None,
-    model_name: str = DEFAULT_MODEL_NAME,
+    model: str = DEFAULT_MODEL,
 ) -> str:
-    """
-    Sends conversation turns and the auto-updated system_instruction to Gemini.
-    No extra tools or system permissions are attached.
-    """
-    genai.configure(api_key=get_api_key())
+    client = get_client()
+    contents: list[types.Content] = []
 
-    model = genai.GenerativeModel(
-        model_name=model_name,
-        system_instruction=system_instruction,
+    for msg in chat_history or []:
+        role = "model" if msg.get("role") == "assistant" else "user"
+        text = msg.get("content") or ""
+        if text:
+            contents.append(
+                types.Content(
+                    role=role,
+                    parts=[types.Part.from_text(text=text)],
+                )
+            )
+
+    contents.append(
+        types.Content(
+            role="user",
+            parts=[types.Part.from_text(text=user_message)],
+        )
     )
 
-    formatted_turns = []
-    for turn in (chat_history or [])[-8:]:
-        role = "User" if turn.get("role") == "user" else "Assistant"
-        content = (turn.get("content") or "").strip()
-        if content:
-            formatted_turns.append(f"{role}: {content}")
-    formatted_turns.append(f"User: {user_message.strip()}")
-    prompt_text = "\n\n".join(formatted_turns)
+    response = client.models.generate_content(
+        model=model,
+        contents=contents,
+        config=types.GenerateContentConfig(
+            system_instruction=system_instruction,
+        ),
+    )
+    return response.text or ""
 
-    response = model.generate_content(prompt_text)
-    return (getattr(response, "text", None) or "No response text returned.").strip()
 
-# check_models.py
-
-import google.generativeai as genai
-from dotenv import load_dotenv
-import os
-
-load_dotenv()
-
-genai.configure(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
-
-for model in genai.list_models():
-    print(model.name)
-
+if __name__ == "__main__":
+    for name in list_available_models():
+        print(name)
