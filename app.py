@@ -12,9 +12,6 @@ from utils.arxiv_fetcher import fetch_arxiv_papers
 from utils.trends_score import calculate_trends_score
 
 
-# =====================================
-# 1. PAGE CONFIGURATION
-# =====================================
 
 st.set_page_config(
     page_title="TrendGenome IQ",
@@ -23,9 +20,7 @@ st.set_page_config(
 )
 
 
-# =====================================
-# 2. ANIMATIONS & CARD STYLING
-# =====================================
+
 
 st.markdown(
     """
@@ -122,10 +117,6 @@ st.markdown(
 )
 
 
-# =====================================
-# 3. AUTOMATIC SYSTEM PROMPT BUILDER
-# =====================================
-
 MODE_RULES = {
     "Trend & Opportunity Analyst": (
         "Focus on emerging momentum, market signals, practical gaps, and real-world opportunities "
@@ -181,9 +172,6 @@ def classify_trend(score: float) -> str:
     return "Early Niche Signal"
 
 
-# =====================================
-# 4. SESSION STATE INITIALIZATION
-# =====================================
 
 st.session_state.setdefault("selected_topic", "")
 st.session_state.setdefault("github_trends", [])
@@ -192,9 +180,6 @@ st.session_state.setdefault("trend_score", None)
 st.session_state.setdefault("chat_messages", [])
 
 
-# =====================================
-# 5. HERO HEADER
-# =====================================
 
 st.markdown(
     """
@@ -213,9 +198,6 @@ st.markdown(
 )
 
 
-# =====================================
-# 6. CONTROLS: MODE, QUICK TOPICS & SEARCH
-# =====================================
 
 col_mode, col_topic = st.columns([1.2, 2.8])
 with col_mode:
@@ -289,9 +271,6 @@ with st.expander("🧠 Auto-Updated System Prompt (Read-Only View)", expanded=Fa
     st.code(auto_system_prompt, language="text")
 
 
-# =====================================
-# 7. TREND SCORE & ANIMATED BAR
-# =====================================
 
 if st.session_state.trend_score is not None:
     bounded_score = max(0.0, min(100.0, float(st.session_state.trend_score)))
@@ -313,9 +292,6 @@ if st.session_state.trend_score is not None:
     )
 
 
-# =====================================
-# 8. RESULTS & CHATBOT TABS
-# =====================================
 
 tab_gh, tab_arxiv, tab_chat = st.tabs([
     f"💻 GitHub ({len(st.session_state.github_trends)})",
@@ -387,9 +363,6 @@ with tab_chat:
         st.session_state.chat_messages.append({"role": "assistant", "content": reply})
 
 
-# =====================================
-# 9. FOOTER
-# =====================================
 
 st.divider()
-st.caption("Developed by Kanan | Powered by Streamlit, GitHub API & ArXiv API")
+st.caption("Developed by Kanan ♥️ | Powered by Streamlit, GitHub API & ArXiv API")
