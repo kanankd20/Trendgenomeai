@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 import os
 
 try:
@@ -67,7 +67,7 @@ def generate_chat_reply(
 
     response = model.generate_content(prompt_text)
     return (getattr(response, "text", None) or "No response text returned.").strip()
-=======
+
 # check_models.py
 
 import google.generativeai as genai
@@ -82,4 +82,4 @@ genai.configure(
 
 for model in genai.list_models():
     print(model.name)
->>>>>>> da3edb27e691910243e66702ca012f2c9292eeff
+
