@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 altair==6.3.0
 annotated-types==0.8.0
 anyio==4.15.1
@@ -65,3 +66,6 @@ urllib3==2.8.0
 uvicorn==0.54.0
 watchdog==6.0.0
 websockets==16.1.1
+=======
+
+>>>>>>> da3edb27e691910243e66702ca012f2c9292eeff
